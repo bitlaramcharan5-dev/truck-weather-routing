@@ -1,4 +1,5 @@
 """Hourly forecast lookups from Open-Meteo (free, no API key)."""
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -6,8 +7,9 @@ from django.core.cache import cache
 
 FORECAST = "https://api.open-meteo.com/v1/forecast"
 TIMEOUT = 30
-CHUNK = 40  # locations per request
-FORECAST_DAYS = 16
+CHUNK = 25  # locations per request
+FORECAST_DAYS = 7
+RETRIES = 5
 MM_PER_INCH = 25.4
 CM_PER_INCH = 2.54
 
@@ -40,12 +42,22 @@ def fetch_hourly(points):
             "timezone": "UTC",
             "forecast_days": FORECAST_DAYS,
         }
-        try:
-            r = requests.get(FORECAST, params=params, timeout=TIMEOUT)
-            r.raise_for_status()
-            data = r.json()
-        except (requests.RequestException, ValueError) as exc:
-            raise RuntimeError(f"weather lookup failed: {exc}") from exc
+        data, last = None, None
+        for attempt in range(RETRIES):
+            try:
+                r = requests.get(FORECAST, params=params, timeout=TIMEOUT)
+                if r.status_code == 429 or r.status_code >= 500:
+                    last = f"HTTP {r.status_code}"
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                r.raise_for_status()
+                data = r.json()
+                break
+            except (requests.RequestException, ValueError) as exc:
+                last = str(exc)
+                time.sleep(1.5 * (attempt + 1))
+        if data is None:
+            raise RuntimeError(f"weather service busy, try again in a minute ({last})")
         if isinstance(data, dict):
             data = [data]
         for k, loc in zip(chunk, data):

@@ -30,9 +30,9 @@ Choices where the brief is ambiguous: a value equal to a band's lower bound goes
 
 - Routing: OSRM public demo server
 - Geocoding: Nominatim, with Open-Meteo geocoding as a fallback
-- Weather: Open-Meteo hourly forecast (up to 16 days), cached for 15 minutes
+- Weather: Open-Meteo hourly forecast (up to 7 days), cached for 15 minutes
 
-Public demo servers have fair-use limits. Forecasts past 16 days are not available; the UI flags trips that run past the window.
+Public demo servers have fair-use limits. Forecasts past 7 days are not available; the UI flags trips that run past the window.
 
 ## Run locally
 
