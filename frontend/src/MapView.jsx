@@ -26,8 +26,9 @@ export default function MapView({ result, selectedId, onSelect, hour, showHeat }
   return (
     <MapContainer center={[39, -96]} zoom={4} preferCanvas className="map">
       <TileLayer
-        attribution="&copy; OpenStreetMap contributors"
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution="&copy; OpenStreetMap contributors &copy; CARTO"
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+        subdomains="abcd"
       />
       {result && <FitBounds routes={routes} />}
       {showHeat &&
