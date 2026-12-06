@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: truck-weather-routing
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn truckroute.wsgi --timeout 90
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
